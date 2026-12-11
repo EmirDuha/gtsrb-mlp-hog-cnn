@@ -1,0 +1,95 @@
+from pathlib import Path
+from PIL import Image
+import matplotlib.pyplot as plt
+import pandas as pd
+import numpy as np
+from tqdm import tqdm
+
+DATA_DIR = Path("data/gtsrb")
+TRAIN_DIR = DATA_DIR / "GTSRB" / "Training"
+TEST_DIR = DATA_DIR / "GTSRB" / "Final_Test" / "Images"
+
+
+def read_train_annotations():
+    tables = []
+    for class_dir in sorted(TRAIN_DIR.iterdir()):
+        if not class_dir.is_dir():
+            continue
+        csv_path = class_dir / f"GT-{class_dir.name}.csv"
+        df = pd.read_csv(csv_path, sep=";")
+        df["Path"] = [class_dir / name for name in df["Filename"]]
+        tables.append(df)
+    return pd.concat(tables, ignore_index=True)
+
+
+def read_test_annotations():
+    df = pd.read_csv(DATA_DIR / "GT-final_test.csv", sep=";")
+    df["Path"] = [TEST_DIR / name for name in df["Filename"]]
+    return df
+
+IMG_SIZE = 32
+
+def crop_and_resize(path, x1, y1, x2, y2, size=IMG_SIZE):
+    with Image.open(path) as img:
+        img = img.convert("RGB")
+        cropped = img.crop((x1, y1, x2, y2))
+        resized = cropped.resize((size, size), Image.Resampling.BILINEAR)
+    return img, cropped, resized
+
+train_df = read_train_annotations()
+test_df = read_test_annotations()
+
+print("Train rows:", len(train_df))
+print("Test rows:", len(test_df))
+print(train_df.head())
+
+# Show original, cropped and resized versions of a few examples
+
+# examples = train_df.sample(4, random_state=0)
+
+# fig, axes = plt.subplots(4, 3, figsize=(7, 9))
+# for row_axes, (_, row) in zip(axes, examples.iterrows()):
+#     original, cropped, resized = crop_and_resize(
+#         row["Path"], row["Roi.X1"], row["Roi.Y1"], row["Roi.X2"], row["Roi.Y2"]
+#     )
+#     for ax, img, title in zip(
+#         row_axes,
+#         [original, cropped, resized],
+#         [f"Original {original.size}", f"Cropped {cropped.size}", f"Resized {resized.size}"],
+#     ):
+#         ax.imshow(img)
+#         ax.set_title(title, fontsize=9)
+#         ax.axis("off")
+
+# plt.tight_layout()
+# plt.savefig("preprocessing_examples.png", dpi=150)
+# plt.show()
+
+def build_arrays(df):
+    images = np.zeros((len(df), IMG_SIZE, IMG_SIZE, 3), dtype=np.uint8)
+    for i, (_, row) in enumerate(tqdm(df.iterrows(), total=len(df))):
+        _, _, resized = crop_and_resize(
+            row["Path"], row["Roi.X1"], row["Roi.Y1"], row["Roi.X2"], row["Roi.Y2"]
+        )
+        images[i] = np.asarray(resized)
+    labels = df["ClassId"].to_numpy()
+    return images, labels
+
+
+X_train, y_train = build_arrays(train_df)
+X_test, y_test = build_arrays(test_df)
+
+# Track IDs: track numbers restart in every class, so combine class and track
+track_numbers = np.array([int(name.split("_")[0]) for name in train_df["Filename"]])
+tracks_train = y_train * 1000 + track_numbers
+
+print("X_train:", X_train.shape, "y_train:", y_train.shape)
+print("X_test:", X_test.shape, "y_test:", y_test.shape)
+print("Number of tracks:", len(np.unique(tracks_train)))
+
+np.savez_compressed(
+    DATA_DIR / "gtsrb_32x32.npz",
+    X_train=X_train, y_train=y_train, tracks_train=tracks_train,
+    X_test=X_test, y_test=y_test,
+)
+print("Saved to", DATA_DIR / "gtsrb_32x32.npz")
