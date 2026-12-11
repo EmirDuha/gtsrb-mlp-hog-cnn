@@ -1,0 +1,6 @@
+.venv/
+data/
+*.whl
+__pycache__/
+.ipynb_checkpoints/
+.github/modernize/
