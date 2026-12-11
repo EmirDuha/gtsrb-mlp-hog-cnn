@@ -1,16 +1,35 @@
+"""
+Preprocessing for the GTSRB dataset.
+
+Crops every image to its traffic sign (ROI), resizes it to 32x32
+and saves all images and labels into a single .npz file.
+"""
+
 from pathlib import Path
-from PIL import Image
+
 import matplotlib.pyplot as plt
-import pandas as pd
 import numpy as np
+import pandas as pd
+from PIL import Image
 from tqdm import tqdm
+
+# ---------------------------------------------------------------
+# Settings
+# ---------------------------------------------------------------
 
 DATA_DIR = Path("data/gtsrb")
 TRAIN_DIR = DATA_DIR / "GTSRB" / "Training"
 TEST_DIR = DATA_DIR / "GTSRB" / "Final_Test" / "Images"
+OUTPUT_PATH = DATA_DIR / "gtsrb_32x32.npz"
+IMG_SIZE = 32
 
+
+# ---------------------------------------------------------------
+# Reading annotations (file names, ROI coordinates, labels)
+# ---------------------------------------------------------------
 
 def read_train_annotations():
+    """Combine the 43 per-class CSV files into one table with full image paths."""
     tables = []
     for class_dir in sorted(TRAIN_DIR.iterdir()):
         if not class_dir.is_dir():
@@ -23,49 +42,27 @@ def read_train_annotations():
 
 
 def read_test_annotations():
+    """Read the test CSV (with labels) and add full image paths."""
     df = pd.read_csv(DATA_DIR / "GT-final_test.csv", sep=";")
     df["Path"] = [TEST_DIR / name for name in df["Filename"]]
     return df
 
-IMG_SIZE = 32
+
+# ---------------------------------------------------------------
+# Image processing
+# ---------------------------------------------------------------
 
 def crop_and_resize(path, x1, y1, x2, y2, size=IMG_SIZE):
+    """Crop an image to its ROI and resize it. Returns original, cropped and resized images."""
     with Image.open(path) as img:
         img = img.convert("RGB")
         cropped = img.crop((x1, y1, x2, y2))
         resized = cropped.resize((size, size), Image.Resampling.BILINEAR)
     return img, cropped, resized
 
-train_df = read_train_annotations()
-test_df = read_test_annotations()
-
-print("Train rows:", len(train_df))
-print("Test rows:", len(test_df))
-print(train_df.head())
-
-# Show original, cropped and resized versions of a few examples
-
-# examples = train_df.sample(4, random_state=0)
-
-# fig, axes = plt.subplots(4, 3, figsize=(7, 9))
-# for row_axes, (_, row) in zip(axes, examples.iterrows()):
-#     original, cropped, resized = crop_and_resize(
-#         row["Path"], row["Roi.X1"], row["Roi.Y1"], row["Roi.X2"], row["Roi.Y2"]
-#     )
-#     for ax, img, title in zip(
-#         row_axes,
-#         [original, cropped, resized],
-#         [f"Original {original.size}", f"Cropped {cropped.size}", f"Resized {resized.size}"],
-#     ):
-#         ax.imshow(img)
-#         ax.set_title(title, fontsize=9)
-#         ax.axis("off")
-
-# plt.tight_layout()
-# plt.savefig("preprocessing_examples.png", dpi=150)
-# plt.show()
 
 def build_arrays(df):
+    """Process every image in the table. Returns images (N, 32, 32, 3) and labels (N,)."""
     images = np.zeros((len(df), IMG_SIZE, IMG_SIZE, 3), dtype=np.uint8)
     for i, (_, row) in enumerate(tqdm(df.iterrows(), total=len(df))):
         _, _, resized = crop_and_resize(
@@ -76,20 +73,56 @@ def build_arrays(df):
     return images, labels
 
 
-X_train, y_train = build_arrays(train_df)
-X_test, y_test = build_arrays(test_df)
+# ---------------------------------------------------------------
+# Visualization (used once to create preprocessing_examples.png)
+# ---------------------------------------------------------------
 
-# Track IDs: track numbers restart in every class, so combine class and track
-track_numbers = np.array([int(name.split("_")[0]) for name in train_df["Filename"]])
-tracks_train = y_train * 1000 + track_numbers
+def show_examples(df, n=4, seed=0):
+    """Show original, cropped and resized versions of a few random images."""
+    examples = df.sample(n, random_state=seed)
+    fig, axes = plt.subplots(n, 3, figsize=(7, 2.25 * n))
+    for row_axes, (_, row) in zip(axes, examples.iterrows()):
+        original, cropped, resized = crop_and_resize(
+            row["Path"], row["Roi.X1"], row["Roi.Y1"], row["Roi.X2"], row["Roi.Y2"]
+        )
+        for ax, img, title in zip(
+            row_axes,
+            [original, cropped, resized],
+            [f"Original {original.size}", f"Cropped {cropped.size}", f"Resized {resized.size}"],
+        ):
+            ax.imshow(img)
+            ax.set_title(title, fontsize=9)
+            ax.axis("off")
+    plt.tight_layout()
+    plt.savefig("preprocessing_examples.png", dpi=150)
+    plt.show()
 
-print("X_train:", X_train.shape, "y_train:", y_train.shape)
-print("X_test:", X_test.shape, "y_test:", y_test.shape)
-print("Number of tracks:", len(np.unique(tracks_train)))
 
-np.savez_compressed(
-    DATA_DIR / "gtsrb_32x32.npz",
-    X_train=X_train, y_train=y_train, tracks_train=tracks_train,
-    X_test=X_test, y_test=y_test,
-)
-print("Saved to", DATA_DIR / "gtsrb_32x32.npz")
+# ---------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------
+
+if __name__ == "__main__":
+    train_df = read_train_annotations()
+    test_df = read_test_annotations()
+    print("Train rows:", len(train_df))
+    print("Test rows:", len(test_df))
+
+    # show_examples(train_df)
+    X_train, y_train = build_arrays(train_df)
+    X_test, y_test = build_arrays(test_df)
+
+    # Track IDs: track numbers restart in every class, so combine class and track
+    track_numbers = np.array([int(name.split("_")[0]) for name in train_df["Filename"]])
+    tracks_train = y_train * 1000 + track_numbers
+
+    print("X_train:", X_train.shape, "y_train:", y_train.shape)
+    print("X_test:", X_test.shape, "y_test:", y_test.shape)
+    print("Number of tracks:", len(np.unique(tracks_train)))
+
+    np.savez_compressed(
+        OUTPUT_PATH,
+        X_train=X_train, y_train=y_train, tracks_train=tracks_train,
+        X_test=X_test, y_test=y_test,
+    )
+    print("Saved to", OUTPUT_PATH)
