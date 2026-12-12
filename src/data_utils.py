@@ -21,16 +21,16 @@ from sklearn.model_selection import StratifiedGroupKFold
 # Settings
 # ---------------------------------------------------------------
 
-DATA_PATH = "data/gtsrb/gtsrb_32x32.npz"
+DATA_DIR = "data/gtsrb"
 
 
 # ---------------------------------------------------------------
 # Loading and splitting
 # ---------------------------------------------------------------
 
-def load_data():
-    """Load the preprocessed dataset. Returns X_train, y_train, tracks_train, X_test, y_test."""
-    data = np.load(DATA_PATH)
+def load_data(size=32):
+    """Load the preprocessed dataset of the given image size. Returns X_train, y_train, tracks_train, X_test, y_test."""
+    data = np.load(f"{DATA_DIR}/gtsrb_{size}x{size}.npz")
     return (
         data["X_train"], data["y_train"], data["tracks_train"],
         data["X_test"], data["y_test"],

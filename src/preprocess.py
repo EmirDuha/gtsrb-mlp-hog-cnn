@@ -33,8 +33,7 @@ from tqdm import tqdm
 DATA_DIR = Path("data/gtsrb")
 TRAIN_DIR = DATA_DIR / "GTSRB" / "Training"
 TEST_DIR = DATA_DIR / "GTSRB" / "Final_Test" / "Images"
-OUTPUT_PATH = DATA_DIR / "gtsrb_32x32.npz"
-IMG_SIZE = 32
+IMG_SIZES = (32, 40)  # 32x32 for MLP/CNN on pixels, 40x40 for HOG (as in the paper)
 
 
 # ---------------------------------------------------------------
@@ -65,7 +64,7 @@ def read_test_annotations():
 # Image processing
 # ---------------------------------------------------------------
 
-def crop_and_resize(path, x1, y1, x2, y2, size=IMG_SIZE):
+def crop_and_resize(path, x1, y1, x2, y2, size=32):
     """Crop an image to its ROI and resize it. Returns original, cropped and resized images."""
     with Image.open(path) as img:
         img = img.convert("RGB")
@@ -74,12 +73,12 @@ def crop_and_resize(path, x1, y1, x2, y2, size=IMG_SIZE):
     return img, cropped, resized
 
 
-def build_arrays(df):
-    """Process every image in the table. Returns images (N, 32, 32, 3) and labels (N,)."""
-    images = np.zeros((len(df), IMG_SIZE, IMG_SIZE, 3), dtype=np.uint8)
+def build_arrays(df, size):
+    """Process every image in the table. Returns images (N, size, size, 3) and labels (N,)."""
+    images = np.zeros((len(df), size, size, 3), dtype=np.uint8)
     for i, (_, row) in enumerate(tqdm(df.iterrows(), total=len(df))):
         _, _, resized = crop_and_resize(
-            row["Path"], row["Roi.X1"], row["Roi.Y1"], row["Roi.X2"], row["Roi.Y2"]
+            row["Path"], row["Roi.X1"], row["Roi.Y1"], row["Roi.X2"], row["Roi.Y2"], size
         )
         images[i] = np.asarray(resized)
     labels = df["ClassId"].to_numpy()
@@ -122,20 +121,26 @@ if __name__ == "__main__":
     print("Test rows:", len(test_df))
 
     # show_examples(train_df)
-    X_train, y_train = build_arrays(train_df)
-    X_test, y_test = build_arrays(test_df)
 
     # Track IDs: track numbers restart in every class, so combine class and track
     track_numbers = np.array([int(name.split("_")[0]) for name in train_df["Filename"]])
-    tracks_train = y_train * 1000 + track_numbers
-
-    print("X_train:", X_train.shape, "y_train:", y_train.shape)
-    print("X_test:", X_test.shape, "y_test:", y_test.shape)
+    tracks_train = train_df["ClassId"].to_numpy() * 1000 + track_numbers
     print("Number of tracks:", len(np.unique(tracks_train)))
 
-    np.savez_compressed(
-        OUTPUT_PATH,
-        X_train=X_train, y_train=y_train, tracks_train=tracks_train,
-        X_test=X_test, y_test=y_test,
-    )
-    print("Saved to", OUTPUT_PATH)
+    for size in IMG_SIZES:
+        output_path = DATA_DIR / f"gtsrb_{size}x{size}.npz"
+        if output_path.exists():
+            print(f"{output_path} already exists, skipping")
+            continue
+
+        print(f"\nProcessing images at {size}x{size}")
+        X_train, y_train = build_arrays(train_df, size)
+        X_test, y_test = build_arrays(test_df, size)
+        print("X_train:", X_train.shape, "X_test:", X_test.shape)
+
+        np.savez_compressed(
+            output_path,
+            X_train=X_train, y_train=y_train, tracks_train=tracks_train,
+            X_test=X_test, y_test=y_test,
+        )
+        print("Saved to", output_path)
