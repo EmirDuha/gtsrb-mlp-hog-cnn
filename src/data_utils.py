@@ -28,13 +28,22 @@ DATA_DIR = "data/gtsrb"
 # Loading and splitting
 # ---------------------------------------------------------------
 
-def load_data(size=32):
-    """Load the preprocessed dataset of the given image size. Returns X_train, y_train, tracks_train, X_test, y_test."""
-    data = np.load(f"{DATA_DIR}/gtsrb_{size}x{size}.npz")
+def load_npz(path):
+    """Load a dataset file. Returns X_train, y_train, tracks_train, X_test, y_test."""
+    data = np.load(path)
     return (
         data["X_train"], data["y_train"], data["tracks_train"],
         data["X_test"], data["y_test"],
     )
+
+def load_data(size=32):
+    """Load the preprocessed images of the given size."""
+    return load_npz(f"{DATA_DIR}/gtsrb_{size}x{size}.npz")
+
+
+def load_hog_features():
+    """Load the HOG features computed by hog_features.py."""
+    return load_npz(f"{DATA_DIR}/hog1_features.npz")
 
 
 def train_val_split(X, y, tracks, n_folds=5, seed=0):
