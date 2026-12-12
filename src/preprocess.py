@@ -3,6 +3,19 @@ Preprocessing for the GTSRB dataset.
 
 Crops every image to its traffic sign (ROI), resizes it to 32x32
 and saves all images and labels into a single .npz file.
+
+Findings
+--------
+- Images contain a margin of about 5-6 pixels around the sign. Cropping
+  to the ROI removes background and parts of neighbouring signs.
+- After resizing to 32x32 (bilinear interpolation) signs remain clearly
+  recognizable; large images lose some fine detail.
+- Some images are very dark; contrast enhancement (e.g. CLAHE) will be
+  tested later as a separate experiment.
+- Result: X_train (26640, 32, 32, 3), X_test (12630, 32, 32, 3) and
+  888 unique training tracks (26640 / 30).
+
+Outputs: data/gtsrb/gtsrb_32x32.npz, preprocessing_examples.png
 """
 
 from pathlib import Path

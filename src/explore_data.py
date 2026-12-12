@@ -1,3 +1,26 @@
+"""
+Exploration of the GTSRB dataset.
+
+Downloads the dataset, shows sample images, the class distribution
+and the distribution of image sizes.
+
+Findings
+--------
+- 26,640 training and 12,630 test images in 43 classes. The test set is
+  the same as in the reference paper; the training set is the stage-1
+  training split of the competition.
+- Images are grouped in tracks of 30 frames of the same physical sign,
+  so many training images are near-duplicates.
+- Strong class imbalance: 150 to 1,500 images per class (10x). Rarest:
+  20 km/h (0), dangerous curve left (19), go straight or left (37).
+  Most common: 30 km/h (1) and 50 km/h (2).
+- Many images are dark, blurred or low-contrast.
+- Image sizes range from 25 to 243 pixels (mean ~50), most are 30-40
+  pixels and roughly square. Decision: resize all images to 32x32.
+
+Outputs: class_examples.png, class_distribution.png, image_sizes.png
+"""
+
 import numpy as np
 import matplotlib.pyplot as plt
 import torch
