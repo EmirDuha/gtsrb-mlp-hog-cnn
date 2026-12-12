@@ -2,18 +2,36 @@
 CNN trained from scratch on 32x32 colour images.
 
 Three convolutional stages (32, 64, 128 filters) followed by a small
-fully connected classifier. Same training settings as the MLP models.
-"""
+fully connected classifier (675,019 parameters). Same training
+settings as the MLP models (Adam, lr=1e-3, batch 128, 30 epochs),
+no data augmentation or regularization.
 
-import copy
+Results
+-------
+- Best validation accuracy: 93.7%   Test accuracy: 93.8%
+- Best of the three models with the fewest parameters, but only 0.7
+  points above HOG + MLP.
+- Strong overfitting: train accuracy 98% after 4 epochs and 100% after
+  17; validation loss is lowest at epoch 12. The 21,300 training images
+  come from only 710 physical signs, so the network memorizes them.
+- Colour helps: grey "end of" signs improve compared to HOG
+  (end of no passing 3.5t: 70% -> ~100%).
+- Triangular warning signs get worse: ice/snow (49%), pedestrians (50%),
+  double curve (56%), slippery road (68%). They differ only in a small
+  pictogram and are among the rarest classes.
+- HOG and CNN make different errors, so combining them could help.
+- The paper's CNNs (98.3-99.5%) used data augmentation and contrast
+  normalization; these are tested in the next experiments.
+
+Outputs: cnn_curves.png, cnn_confusion_matrix.png
+"""
 
 import torch
 from torch import nn
-from torch.utils.data import DataLoader, TensorDataset
 
 from data_utils import load_data, train_val_split
 from evaluation import predict, report
-from mlp_raw import device, evaluate, plot_history, train_one_epoch
+from training import device, fit, make_loader, plot_history, set_seed
 
 # ---------------------------------------------------------------
 # Settings (same as the MLP models)
@@ -22,8 +40,6 @@ SEED = 0
 BATCH_SIZE = 128
 EPOCHS = 30
 LEARNING_RATE = 1e-3
-
-torch.manual_seed(SEED)
 
 
 # ---------------------------------------------------------------
@@ -82,47 +98,17 @@ if __name__ == "__main__":
     # Data
     X_train, y_train, tracks_train, X_test, y_test = load_data(size=32)
     X_tr, y_tr, X_val, y_val, _, _ = train_val_split(X_train, y_train, tracks_train)
+    train_loader = make_loader(*to_tensors(X_tr, y_tr), BATCH_SIZE, shuffle=True)
+    val_loader = make_loader(*to_tensors(X_val, y_val), 512)
+    test_loader = make_loader(*to_tensors(X_test, y_test), 512)
 
-    X_tr, y_tr = to_tensors(X_tr, y_tr)
-    X_val, y_val = to_tensors(X_val, y_val)
-    X_te, y_te = to_tensors(X_test, y_test)
-
-    train_loader = DataLoader(TensorDataset(X_tr, y_tr), batch_size=BATCH_SIZE, shuffle=True)
-    val_loader = DataLoader(TensorDataset(X_val, y_val), batch_size=512)
-    test_loader = DataLoader(TensorDataset(X_te, y_te), batch_size=512)
-
-    # Model, loss function and optimizer
+    # Model and training
+    set_seed(SEED)
     model = CNN().to(device)
-    loss_fn = nn.CrossEntropyLoss()
-    optimizer = torch.optim.Adam(model.parameters(), lr=LEARNING_RATE)
-    print(model)
     print("Number of parameters:", sum(p.numel() for p in model.parameters()))
-
-    # Training loop
-    history = {"train_loss": [], "train_acc": [], "val_loss": [], "val_acc": []}
-    best_val_acc = 0.0
-    best_state = None
-
-    for epoch in range(1, EPOCHS + 1):
-        train_loss, train_acc = train_one_epoch(model, train_loader, loss_fn, optimizer)
-        val_loss, val_acc = evaluate(model, val_loader, loss_fn)
-
-        history["train_loss"].append(train_loss)
-        history["train_acc"].append(train_acc)
-        history["val_loss"].append(val_loss)
-        history["val_acc"].append(val_acc)
-
-        if val_acc > best_val_acc:
-            best_val_acc = val_acc
-            best_state = copy.deepcopy(model.state_dict())
-
-        print(f"Epoch {epoch:2d} | train loss {train_loss:.3f} acc {train_acc:.3f} "
-              f"| val loss {val_loss:.3f} acc {val_acc:.3f}")
-
-    print(f"Best validation accuracy: {best_val_acc:.4f}")
+    history = fit(model, train_loader, val_loader, EPOCHS, LEARNING_RATE)
     plot_history(history, "cnn_curves.png")
 
     # Final evaluation on the test set (done once, with the best model)
-    model.load_state_dict(best_state)
     y_true, y_pred = predict(model, test_loader, device)
     report(y_true, y_pred, "cnn")
