@@ -2,8 +2,31 @@
 Repeat every experiment with several random seeds and report the mean
 and standard deviation of validation and test accuracy.
 
-Results are saved after every run to results_seeds.csv, and the summary
-table to results_summary.csv.
+Results are saved after every run to results/results_seeds.csv, and the
+summary table to results/results_summary.csv.
+
+Results (3 seeds, mean ± std in %)
+----------------------------------
+                         validation     test
+mlp_raw                  88.27 ± 0.39   86.71 ± 0.02
+mlp_hog                  93.43 ± 0.42   93.04 ± 0.09
+cnn                      94.08 ± 1.74   93.63 ± 1.02
+cnn_clahe                95.87 ± 0.25   95.54 ± 0.39
+cnn_augmented            96.90 ± 0.65   96.25 ± 0.74
+cnn_clahe_augmented      97.41 ± 0.37   96.91 ± 0.56
+
+- Seed 0 reproduces the earlier MLP results exactly; CNN results differ
+  slightly because some cuDNN convolution algorithms are not
+  deterministic.
+- The plain CNN is not clearly better than HOG + MLP (difference smaller
+  than its std) and is much less stable across seeds.
+- CLAHE: +1.9 points without augmentation and reduces the variance
+  strongly (validation std 1.74 -> 0.25). On top of augmentation:
+  +0.7 test / +0.5 validation, consistent but of the same size as the
+  std. Single runs had suggested no gain.
+- Data augmentation gives the largest gain (+2.6 points over the plain CNN).
+- Best model (CNN + CLAHE + augmentation): 96.91 ± 0.56%, above all
+  classical methods in the paper, 1.4 points below Sermanet's CNN.
 """
 
 import numpy as np

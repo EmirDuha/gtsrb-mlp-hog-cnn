@@ -1,4 +1,11 @@
 """
+Data augmentation for 32x32 traffic sign images.
+
+Small random rotations, shifts, scaling and brightness/contrast changes,
+similar to the jittering used by Sermanet & LeCun in the reference paper.
+Horizontal flips are NOT used: they would turn e.g. "keep left" into
+"keep right" and change the class.
+
 Findings
 --------
 - Augmented signs stay recognizable and keep their meaning.

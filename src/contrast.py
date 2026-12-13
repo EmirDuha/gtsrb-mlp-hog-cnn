@@ -10,7 +10,6 @@ Findings
 - Dark images (mean brightness < 50) become clearly readable: digits
   and red borders appear. Bright images change only slightly.
 - Colours are preserved because only the L channel is modified.
-- Mean brightness of the training set: ? (original) -> ? (CLAHE).
 
 Outputs: clahe_examples.png
 """

@@ -18,7 +18,7 @@ Test accuracy on the official GTSRB test set (12,630 images). Neural networks we
 | CNN + augmentation | 96.90 ± 0.65 | 96.25 ± 0.74 |
 | **CNN + CLAHE + augmentation** | **97.41 ± 0.37** | **96.91 ± 0.56** |
 
-![Comparison with the reference paper]((results/results_comparison.png))
+![Comparison with the reference paper](results/results_comparison.png)
 
 ### Main findings
 
@@ -170,6 +170,6 @@ CNN results can differ slightly between runs even with the same seed, because so
 | `src/cnn_augmented.py` | CNN with data augmentation |
 | `src/cnn_clahe.py` | CNN on CLAHE-enhanced images, optionally with augmentation |
 | `src/run_seeds.py` | Runs every experiment with several seeds → `results/results_seeds.csv`, `results/results_summary.csv` |
-| `src/plot_results.py` | Summary figure comparing all models with the paper → `(results/results_comparison.png)` |
+| `src/plot_results.py` | Summary figure comparing all models with the paper → `results/results_comparison.png` |
 
 Every file starts with a docstring describing what it does and the results it produced.
