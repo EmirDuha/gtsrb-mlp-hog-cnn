@@ -8,8 +8,9 @@ changes: 1568 HOG values instead of 3072 raw pixels
 Results
 -------
 - Best validation accuracy: 93.5%   Test accuracy: 93.1%
-- Reproduces the paper's LDA (HOG 1) result of 93.18% almost exactly,
-  using only 21,300 training images (the paper used 39,209).
+- Same accuracy as the paper's LDA (HOG 1, 93.18%), but our own LDA on
+  the same features and data reaches only 90.90% (see lda_hog.py), so
+  the MLP is 2.1 points better than the paper's method on our features.
 - Train accuracy reaches 100% after 7 epochs; validation accuracy is
   stable at 93.5% from epoch 9 while validation loss slowly increases
   (overfitting). Curves are much smoother than with raw pixels.

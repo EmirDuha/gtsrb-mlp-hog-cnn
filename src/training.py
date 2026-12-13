@@ -70,7 +70,7 @@ def evaluate(model, loader, loss_fn):
 # ---------------------------------------------------------------
 # Full training loop
 # ---------------------------------------------------------------
-def fit(model, train_loader, val_loader, epochs, lr, augment=None):
+def fit(model, train_loader, val_loader, epochs, lr, augment=None, verbose=True):
     """
     Train with Adam and cross-entropy loss, keeping the weights with the
     best validation accuracy. The best weights are loaded into the model
@@ -95,10 +95,12 @@ def fit(model, train_loader, val_loader, epochs, lr, augment=None):
             best_val_acc = val_acc
             best_state = copy.deepcopy(model.state_dict())
 
-        print(f"Epoch {epoch:2d} | train loss {train_loss:.3f} acc {train_acc:.3f} "
-              f"| val loss {val_loss:.3f} acc {val_acc:.3f}")
+        if verbose:
+            print(f"Epoch {epoch:2d} | train loss {train_loss:.3f} acc {train_acc:.3f} "
+                  f"| val loss {val_loss:.3f} acc {val_acc:.3f}")
 
-    print(f"Best validation accuracy: {best_val_acc:.4f}")
+    if verbose:
+        print(f"Best validation accuracy: {best_val_acc:.4f}")
     model.load_state_dict(best_state)
     return history
 

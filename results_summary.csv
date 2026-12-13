@@ -1,0 +1,9 @@
+,val_acc,val_acc,test_acc,test_acc
+,mean,std,mean,std
+experiment,,,,
+mlp_raw,88.27,0.39,86.71,0.02
+mlp_hog,93.43,0.42,93.04,0.09
+cnn,94.08,1.74,93.63,1.02
+cnn_clahe,95.87,0.25,95.54,0.39
+cnn_augmented,96.9,0.65,96.25,0.74
+cnn_clahe_augmented,97.41,0.37,96.91,0.56
