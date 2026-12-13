@@ -7,20 +7,21 @@ are not changed.
 
 Results
 -------
-- Best validation accuracy: 96.7%   Test accuracy: 96.0%
-- +2.1 points over the plain CNN (93.8%); test error drops from 6.2% to
-  4.0%. Above the paper's LDA (HOG 2, 95.68%), just below its random
-  forest (96.14%).
-- Much less overfitting: train accuracy stays below 100%, the lowest
-  validation loss is 0.153 (plain CNN: 0.374). Best validation accuracy
-  is reached in the last epoch, so longer training may help.
-- Large gains on slippery road (68% -> ~100%), end of speed limit 80
-  (76% -> ~100%) and ice/snow (49% -> 67%).
-- Remaining errors: small pictograms in triangular warning signs
-  (right-of-way -> ice/snow: 43, general caution <-> pedestrians: 60)
-  and dark images (50 km/h -> no vehicles: 35, digits not visible).
-
-Outputs: cnn_augmented_curves.png, cnn_augmented_confusion_matrix.png
+- Best validation accuracy: 96.5%   Test accuracy: 97.2%
+- +3.4 points over the plain CNN (93.8%). Above the paper's random
+  forest (96.14%), below its CNNs (98.31% and 99.46%).
+- Much less overfitting: train accuracy stays below 100% and the
+  validation loss does not keep rising.
+- With the first (per-image loop) augmentation the result was 96.7%
+  validation / 96.0% test. Both versions apply the same transformations,
+  so the 1.2-point test difference mainly shows run-to-run variation
+  (random initialization and epoch selection). Final results should be
+  averaged over several seeds.
+- Triangular warning signs improve strongly: pedestrians 50% -> ~100%,
+  ice/snow 49% -> 89%, double curve 56% -> 84%.
+- Most remaining errors are between speed limits
+  (60 -> 80: 31, 50 -> 30: 28, 70 -> 30: 21).
+  
 """
 
 from augmentation import augment_batch
