@@ -55,8 +55,8 @@ Test accuracy on the official GTSRB test set (12,630 images). Neural networks we
 ### 1. Clone the repository
 
 ```
-git clone https://github.com/EmirDuha/Traffic-SignRec.git
-cd Traffic-SignRec
+git clone https://github.com/EmirDuha/gtsrb-mlp-hog-cnn.git
+cd gtsrb-mlp-hog-cnn
 ```
 
 ### 2. Create and activate a virtual environment
