@@ -45,7 +45,7 @@ PAPER_RESULTS = [
 # ---------------------------------------------------------------
 def collect_rows():
     """Return (label, mean, std, source) for every model, sorted by accuracy."""
-    df = pd.read_csv("results_seeds.csv")
+    df = pd.read_csv("results/results_seeds.csv")
     summary = df.groupby("experiment")["test_acc"].agg(["mean", "std"]) * 100
 
     rows = []
@@ -98,7 +98,7 @@ def plot_comparison(rows, filename):
     ax.legend(handles=legend_items, loc="upper left", frameon=False)
 
     plt.tight_layout()
-    plt.savefig(filename, dpi=150)
+    plt.savefig(f"results/{filename}", dpi=150)
     plt.show()
 
 

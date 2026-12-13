@@ -104,11 +104,11 @@ if __name__ == "__main__":
             print(f"{name:<22} seed {seed} | val {val_acc:.4f} | test {test_acc:.4f}")
 
             rows.append({"experiment": name, "seed": seed, "val_acc": val_acc, "test_acc": test_acc})
-            pd.DataFrame(rows).to_csv("results_seeds.csv", index=False)
+            pd.DataFrame(rows).to_csv("results/results_seeds.csv", index=False)
 
     # Summary: mean and standard deviation over seeds (in %)
     df = pd.DataFrame(rows)
     summary = df.groupby("experiment", sort=False)[["val_acc", "test_acc"]].agg(["mean", "std"]) * 100
     summary = summary.round(2)
     print("\n", summary)
-    summary.to_csv("results_summary.csv")
+    summary.to_csv("results/results_summary.csv")

@@ -128,5 +128,5 @@ def plot_history(history, filename):
     ax2.legend()
 
     plt.tight_layout()
-    plt.savefig(filename, dpi=150)
+    plt.savefig(f"results/{filename}", dpi=150)
     plt.show()

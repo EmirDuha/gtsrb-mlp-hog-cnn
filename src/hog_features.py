@@ -61,7 +61,7 @@ def show_hog_examples(images, labels, n=5, seed=0):
         axes[1, col].axis("off")
 
     plt.tight_layout()
-    plt.savefig("hog_examples.png", dpi=150)
+    plt.savefig("results/hog_examples.png", dpi=150)
     plt.show()
 
 

@@ -106,7 +106,7 @@ def show_examples(df, n=4, seed=0):
             ax.set_title(title, fontsize=9)
             ax.axis("off")
     plt.tight_layout()
-    plt.savefig("preprocessing_examples.png", dpi=150)
+    plt.savefig("results/preprocessing_examples.png", dpi=150)
     plt.show()
 
 

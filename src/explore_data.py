@@ -71,7 +71,7 @@ for i, (path, label) in enumerate(train_ds._samples):
 #         ax.set_title(f"Class {class_id}", fontsize=9)
 
 # plt.tight_layout()
-# plt.savefig("class_examples.png", dpi=150)
+# plt.savefig("results/class_examples.png", dpi=150)
 # plt.show()
 
 # Count how many images each class has
@@ -93,7 +93,7 @@ x = np.arange(43)
 # plt.title("GTSRB class distribution")
 # plt.legend()
 # plt.tight_layout()
-# plt.savefig("class_distribution.png", dpi=150)
+# plt.savefig("results/class_distribution.png", dpi=150)
 # plt.show()
 
 # Rarest and most common classes
@@ -127,5 +127,5 @@ plt.xlabel("Width (pixels)")
 plt.ylabel("Number of images")
 plt.title("Distribution of image widths")
 plt.tight_layout()
-plt.savefig("image_sizes.png", dpi=150)
+plt.savefig("results/image_sizes.png", dpi=150)
 plt.show()

@@ -78,7 +78,7 @@ def report(y_true, y_pred, model_name, n=5):
     plt.ylabel("True class")
     plt.title(f"{model_name} - confusion matrix (test set)")
     plt.tight_layout()
-    plt.savefig(f"{model_name}_confusion_matrix.png", dpi=150)
+    plt.savefig(f"results/{model_name}_confusion_matrix.png", dpi=150)
     plt.show()
 
     return accuracy, per_class_acc

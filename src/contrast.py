@@ -69,5 +69,5 @@ if __name__ == "__main__":
         ax.axis("off")
 
     plt.tight_layout()
-    plt.savefig("clahe_examples.png", dpi=150)
+    plt.savefig("results/clahe_examples.png", dpi=150)
     plt.show()
