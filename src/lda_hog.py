@@ -14,11 +14,10 @@ Results
 - 31,349 training images: validation 94.38%, test 91.52%
 - 39,209 training images: test 92.05%
 - Paper (LDA, HOG 1, same 39,209 training images): 93.18%
-- With the stage-1 training split (26,640 images) the result was 91.37%,
-  so more data gives +0.7 points. Even with identical training data we
-  stay 1.1 points below the paper; the remaining gap comes from
-  implementation details of the HOG features (the paper used the
-  organizers' own HOG implementation, we use scikit-image).
+- With identical training and test data we stay 1.1 points below the
+  paper. The gap most likely comes from implementation details of the
+  HOG features (the paper used the organizers' own HOG implementation,
+  we use scikit-image).
 - On the same features and data, the MLP is 1.7 points better
   (93.25% vs 91.52%): the non-linear decision boundaries help.
 - Most errors are between speed limits (30 -> 80: 51, 100 -> 120: 45,

@@ -21,10 +21,9 @@ Results (seed 0)
   They differ only in a small pictogram and are among the rarest
   classes. Top confusions: double curve -> general caution (25),
   100 -> 120 (24), traffic signals -> road work (19).
-- With the stage-1 training set (21,300 images from 710 physical signs)
-  the CNN reached only 93.6 ± 1.0% and was barely better than HOG:
-  it memorized the training set within a few epochs. The CNN profits
-  most from the full training set (+2.7 points).
+- The 31,349 training images come from only about 1,000 physical signs,
+  so without augmentation the network memorizes them within a few
+  epochs; data augmentation is tested in cnn_augmented.py.
 
 Outputs: cnn_curves.png, cnn_confusion_matrix.png
 """

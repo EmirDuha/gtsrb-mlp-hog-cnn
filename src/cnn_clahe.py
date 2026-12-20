@@ -22,8 +22,8 @@ CNN + CLAHE + augmentation  99.4%     97.8%
   completely (train loss 0.000, accuracy 100% from epoch 15) and the
   validation accuracy freezes at 97.8%.
 - CLAHE on top of augmentation: +0.2 points over 3 seeds, smaller than
-  the standard deviation. With the full training set and augmentation,
-  CLAHE brings no clear gain (with the stage-1 set it gave +0.7).
+  the standard deviation: augmentation already varies brightness and
+  contrast, so the two methods partly solve the same problem.
 - Remaining errors come in groups of ~15-35 images, i.e. whole tracks
   of a single physical sign are misclassified (60 -> 80: 35,
   priority road -> no vehicles: 17). Worst class: pedestrians (68%),

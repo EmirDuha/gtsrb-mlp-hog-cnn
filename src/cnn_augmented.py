@@ -18,9 +18,9 @@ Results (seed 0)
   ice/snow (84%), general caution (88%).
 - Top confusions: general caution -> road narrows on the right (21),
   80 -> 50 (21), bumpy road -> bicycles crossing (14).
-- The first augmentation version (per-image loop) gave 96.0% test,
-  the final vectorized version 97.2% with the same transformations:
-  single runs vary by about 1 point, so results are averaged over seeds.
+- Single runs vary by about 1 point (97.23-98.23% over 3 seeds, and up
+  to 0.4 points between runs with the same seed), so results are
+  averaged over seeds.
 
 Outputs: cnn_augmented_curves.png, cnn_augmented_confusion_matrix.png
 """

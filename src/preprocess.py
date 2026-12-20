@@ -16,9 +16,6 @@ Findings
   as a separate experiment.
 - Result: X_train (39209, 32, 32, 3), X_test (12630, 32, 32, 3) and
   about 1,300 unique training tracks of 30 frames each.
-- The first version used the smaller stage-1 training split provided by
-  torchvision (26,640 images, 888 tracks); see run_seeds.py for how the
-  results changed with the full training set.
 
 Outputs: data/gtsrb/gtsrb_32x32.npz, data/gtsrb/gtsrb_40x40.npz,
          preprocessing_examples.png

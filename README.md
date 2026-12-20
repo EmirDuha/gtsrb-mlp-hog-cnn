@@ -6,34 +6,37 @@ Comparison of a raw-pixel MLP, a HOG-based MLP and a CNN trained from scratch on
 
 ## Results
 
-Test accuracy on the official GTSRB test set (12,630 images). Neural networks were trained with 3 random seeds; values are mean ± standard deviation.
+Test accuracy on the official GTSRB test set (12,630 images), with the official full training set (39,209 images) — the same data as in the reference paper. Neural networks were trained with 3 random seeds; values are mean ± standard deviation.
 
 | Model | Validation (%) | Test (%) |
 |---|---|---|
-| MLP, raw pixels | 88.27 ± 0.39 | 86.71 ± 0.02 |
-| LDA, HOG 1 (single run) | 91.91 | 90.90 |
-| MLP, HOG 1 | 93.43 ± 0.42 | 93.04 ± 0.09 |
-| CNN | 94.08 ± 1.74 | 93.63 ± 1.02 |
-| CNN + CLAHE | 95.87 ± 0.25 | 95.54 ± 0.39 |
-| CNN + augmentation | 96.90 ± 0.65 | 96.25 ± 0.74 |
-| **CNN + CLAHE + augmentation** | **97.41 ± 0.37** | **96.91 ± 0.56** |
+| MLP, raw pixels | 91.62 ± 0.52 | 88.88 ± 0.20 |
+| LDA, HOG 1 (single run) | 94.38 | 91.52 |
+| MLP, HOG 1 | 95.61 ± 0.31 | 93.25 ± 0.15 |
+| CNN | 97.97 ± 0.14 | 96.29 ± 0.21 |
+| CNN + CLAHE | 98.37 ± 0.24 | 96.67 ± 0.09 |
+| CNN + augmentation | 98.91 ± 0.21 | 97.76 ± 0.50 |
+| **CNN + CLAHE + augmentation** | **99.20 ± 0.26** | **97.96 ± 0.30** |
+
+LDA trained on all 39,209 training images (the paper's setting) reaches 92.05%; the paper reports 93.18%.
 
 ![Comparison with the reference paper](results/results_comparison.png)
 
 ### Main findings
 
-- **HOG features vs. raw pixels:** with the same MLP, HOG features improve test accuracy from 86.7% to 93.0%. Our MLP on HOG 1 matches the paper's LDA (HOG 1) result of 93.18%; LDA on our own HOG features reaches 90.9% (91.4% with all 26,640 training images), so the non-linear MLP adds about 2 points over the paper's linear method.
-- **A plain CNN is not enough:** without augmentation or contrast enhancement the CNN is not clearly better than HOG + MLP (93.6 ± 1.0% vs. 93.0 ± 0.1%) and is much less stable across seeds. It memorizes the training set within a few epochs, because the 21,300 training images come from only 710 physical signs.
-- **Data augmentation** gives the largest gain (+2.6 points) and strongly reduces overfitting.
-- **CLAHE** gives +1.9 points without augmentation, speeds up learning and makes results much more stable. On top of augmentation it adds a smaller but consistent +0.7 points.
-- **Remaining errors** are mostly between speed limits (e.g. 60 → 80 km/h) and between triangular warning signs with small pictograms (e.g. pedestrians vs. general caution). HOG ignores colour, so HOG-based models confuse grey "end of" signs with their red-bordered counterparts; the CNN does not.
-- **Compared to the paper**, the best model is above all classical methods (random forests 96.14%, LDA 95.68%) and 1.4 points below Sermanet & LeCun's multi-scale CNN (98.31%), using a small network (675k parameters) and about half of the paper's training data.
+- **HOG features vs. raw pixels:** with the same MLP, HOG features improve test accuracy from 88.9% to 93.3%. The MLP on HOG 1 is slightly above the paper's LDA (HOG 1) result of 93.18% and 1.7 points above LDA on the same features and data: the non-linear network helps.
+- **Reproducing the paper's LDA:** with exactly the same training and test sets, LDA on our HOG 1 features reaches 92.05%, 1.1 points below the paper. The gap most likely comes from implementation details of the HOG features (the paper used the organizers' implementation, we use scikit-image).
+- **CNN:** the plain CNN is 3 points better than HOG + MLP (96.3%) with fewer parameters, because it learns its own features and uses colour. Without augmentation it still memorizes the training set within a few epochs.
+- **Data augmentation** gives the largest gain (+1.5 points) and strongly reduces overfitting.
+- **CLAHE** speeds up learning and gives the most stable results, but its gain is small (+0.4 points alone, +0.2 on top of augmentation, less than the standard deviation), since augmentation also varies brightness and contrast.
+- **Remaining errors** are mostly between speed limits (e.g. 60 → 80 km/h) and between triangular warning signs with small pictograms (e.g. pedestrians vs. general caution). HOG ignores colour, so HOG-based models confuse grey "end of" signs with their red-bordered counterparts; the CNN does not. Errors come in groups of 15–35 images, i.e. whole tracks of one physical sign.
+- **Compared to the paper**, the best model is above all classical methods (random forests 96.14%, LDA 95.68%) and 0.35 points below Sermanet & LeCun's multi-scale CNN (98.31%), using a small network (675k parameters) without a committee.
 
 ## Method
 
-- **Data:** GTSRB as provided by `torchvision` (26,640 training images, the stage-1 training split of the competition, and the official 12,630 test images).
+- **Data:** the official GTSRB training set (`GTSRB_Final_Training_Images.zip`, 39,209 images in 43 classes) and test set (12,630 images), as in the reference paper.
 - **Preprocessing:** every image is cropped to its sign using the ROI annotations and resized to 32×32 (40×40 for HOG) with bilinear interpolation.
-- **Validation split:** 20% of the training data, split **by track** (the 30 frames of one physical sign stay together) and stratified by class, to avoid near-duplicate images in both sets. Result: 21,300 train / 5,340 validation images.
+- **Validation split:** 20% of the training data, split **by track** (the 30 frames of one physical sign stay together) and stratified by class, to avoid near-duplicate images in both sets. Result: 31,349 train / 7,860 validation images.
 - **HOG features:** "HOG 1" settings of the paper — 40×40 colour images, 5×5-pixel cells, 2×2-cell blocks, 8 unsigned orientations → 1,568 features.
 - **Models:**
   - MLP: input → 512 → 256 → 43 with ReLU
@@ -112,11 +115,15 @@ python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
 
 Run all commands from the project folder (not from inside `src`).
 
-**1. Download the dataset** (about 350 MB, into `data/`):
+**1. Download the dataset** (into `data/gtsrb/`). The test set comes from `torchvision`, the full training set from the official archive:
 
 ```
-python -c "from torchvision.datasets import GTSRB; GTSRB('data', split='train', download=True); GTSRB('data', split='test', download=True)"
+python -c "from torchvision.datasets import GTSRB; GTSRB('data', split='test', download=True)"
+curl.exe -L -o data\gtsrb\GTSRB_Final_Training_Images.zip https://sid.erda.dk/public/archives/daaeac0d7ce1152aea9b61d9f1e19370/GTSRB_Final_Training_Images.zip
+Expand-Archive data\gtsrb\GTSRB_Final_Training_Images.zip -DestinationPath data\gtsrb
 ```
+
+The training images end up in `data/gtsrb/GTSRB/Final_Training/Images/` (39,209 `.ppm` files).
 
 **2. Preprocess** (crop and resize to 32×32 and 40×40, 3–5 minutes):
 
@@ -124,13 +131,13 @@ python -c "from torchvision.datasets import GTSRB; GTSRB('data', split='train', 
 python src/preprocess.py
 ```
 
-**3. Compute HOG features** (about 20 seconds):
+**3. Compute HOG features** (about 35 seconds):
 
 ```
 python src/hog_features.py
 ```
 
-**4. Train and evaluate single models** (each opens its learning curves and confusion matrix):
+**4. Train and evaluate single models** (each opens its learning curves and confusion matrix; `cnn_clahe.py` also saves the trained weights to `models/`):
 
 ```
 python src/mlp_raw.py
@@ -142,7 +149,7 @@ python src/cnn_clahe.py
 python src/cnn_clahe.py --augment
 ```
 
-**5. Run every experiment with 3 seeds** (20–30 minutes on an RTX 4060) and draw the summary figure:
+**5. Run every experiment with 3 seeds** (about 1 hour on an RTX 4060) and draw the summary figure:
 
 ```
 python src/run_seeds.py
@@ -168,7 +175,7 @@ CNN results can differ slightly between runs even with the same seed, because so
 | `src/mlp_hog.py` | MLP on HOG features |
 | `src/cnn.py` | CNN trained from scratch |
 | `src/cnn_augmented.py` | CNN with data augmentation |
-| `src/cnn_clahe.py` | CNN on CLAHE-enhanced images, optionally with augmentation |
+| `src/cnn_clahe.py` | CNN on CLAHE-enhanced images, optionally with augmentation; saves the weights to `models/` |
 | `src/run_seeds.py` | Runs every experiment with several seeds → `results/results_seeds.csv`, `results/results_summary.csv` |
 | `src/plot_results.py` | Summary figure comparing all models with the paper → `results/results_comparison.png` |
 

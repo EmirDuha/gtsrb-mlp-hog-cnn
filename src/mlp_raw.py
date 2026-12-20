@@ -21,8 +21,6 @@ Results (seed 0)
 - Conclusion: raw pixels capture shape and colour but not the small
   inner details (digits, pictograms) that separate similar signs.
   All methods in the reference paper perform better (LDA on HOG 1: 93.18%).
-- With the smaller stage-1 training set the test accuracy was 86.7% and
-  80 -> 50 alone caused 121 errors: raw pixels profit most from more data.
 
 Outputs: mlp_raw_curves.png, mlp_raw_confusion_matrix.png
 """

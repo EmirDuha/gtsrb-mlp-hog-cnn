@@ -23,8 +23,8 @@ Results (seed 0)
   same shape.
 - Remaining confusions are speed limits (60 -> 80: 32, 100 -> 120: 22,
   30 -> 80: 21, 80 -> 50: 21).
-- More training data helps HOG much less than raw pixels (+0.2 vs
-  +2.2 points): HOG is already robust to small shifts and lighting.
+- HOG is robust to small shifts and lighting changes by design, so the
+  same MLP learns much more from HOG features than from raw pixels.
 
 Outputs: mlp_hog_curves.png, mlp_hog_confusion_matrix.png
 """
