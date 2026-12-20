@@ -1,131 +1,102 @@
 """
-Exploration of the GTSRB dataset.
+Exploration of the GTSRB dataset (full training set).
 
-Downloads the dataset, shows sample images, the class distribution
-and the distribution of image sizes.
+Shows one sample image per class, the class distribution and the
+distribution of image sizes. Uses the annotation CSV files read by
+preprocess.py, so no extra download is needed.
 
 Findings
 --------
-- 26,640 training and 12,630 test images in 43 classes. The test set is
-  the same as in the reference paper; the training set is the stage-1
-  training split of the competition.
+- 39,209 training and 12,630 test images in 43 classes. These are the
+  same official training and test sets as in the reference paper.
 - Images are grouped in tracks of 30 frames of the same physical sign,
   so many training images are near-duplicates.
-- Strong class imbalance: 150 to 1,500 images per class (10x). Rarest:
-  20 km/h (0), dangerous curve left (19), go straight or left (37).
-  Most common: 30 km/h (1) and 50 km/h (2).
+- Strong class imbalance: 210 to 2,250 training images per class
+  (about 10x). Rarest: 20 km/h (0), dangerous curve left (19), go
+  straight or left (37). Most common: 50 km/h (2) and 30 km/h (1).
+  The test set has the same class proportions.
 - Many images are dark, blurred or low-contrast.
-- Image sizes range from 25 to 243 pixels (mean ~50), most are 30-40
-  pixels and roughly square. Decision: resize all images to 32x32.
+- Image sizes range from 25 to about 240 pixels (mean ~50); most are
+  30-40 pixels and roughly square. Decision: resize all images to 32x32.
 
 Outputs: class_examples.png, class_distribution.png, image_sizes.png
 """
 
-import numpy as np
 import matplotlib.pyplot as plt
-import torch
-from collections import Counter
+import numpy as np
 from PIL import Image
-from torchvision.datasets import GTSRB
 
-print("PyTorch version:", torch.__version__)
-print("GPU available:", torch.cuda.is_available())
+from preprocess import read_test_annotations, read_train_annotations
 
-# Load the dataset
 
-train_ds = GTSRB(root="data", split="train", download=True)
-test_ds = GTSRB(root="data", split="test", download=True)
+# ---------------------------------------------------------------
+# Plots
+# ---------------------------------------------------------------
 
-print("Training samples:", len(train_ds))
-print("Test samples:", len(test_ds))
+def show_class_examples(train_df):
+    """Show the first training image of every class in a 6x8 grid."""
+    first_rows = train_df.groupby("ClassId").first()
+    fig, axes = plt.subplots(6, 8, figsize=(14, 11))
+    for class_id, ax in enumerate(axes.flat):
+        ax.axis("off")
+        if class_id < 43:
+            with Image.open(first_rows.loc[class_id, "Path"]) as img:
+                ax.imshow(img.convert("RGB"))
+            ax.set_title(f"Class {class_id}", fontsize=9)
+    plt.tight_layout()
+    plt.savefig("results/class_examples.png", dpi=150)
+    plt.show()
 
-# Look at a single sample
 
-image, label = train_ds[0]
-print("Image type:", type(image))
-print("Image size:", image.size)
-print("Label:", label)
+def show_class_distribution(train_counts, test_counts):
+    """Bar chart of the number of training and test images per class."""
+    x = np.arange(43)
+    plt.figure(figsize=(14, 5))
+    plt.bar(x - 0.2, train_counts, width=0.4, label="Train")
+    plt.bar(x + 0.2, test_counts, width=0.4, label="Test")
+    plt.xticks(x)
+    plt.xlabel("Class ID")
+    plt.ylabel("Number of images")
+    plt.title("GTSRB class distribution")
+    plt.legend()
+    plt.tight_layout()
+    plt.savefig("results/class_distribution.png", dpi=150)
+    plt.show()
 
-# Show the first image
 
-# plt.imshow(image)
-# plt.title(f"Label: {label}")
-# plt.axis("off")
-# plt.show()
+def show_image_sizes(widths):
+    """Histogram of image widths."""
+    plt.figure(figsize=(8, 4))
+    plt.hist(widths, bins=50)
+    plt.xlabel("Width (pixels)")
+    plt.ylabel("Number of images")
+    plt.title("Distribution of image widths")
+    plt.tight_layout()
+    plt.savefig("results/image_sizes.png", dpi=150)
+    plt.show()
 
-# Find the first image of each class
 
-first_index = {}
-for i, (path, label) in enumerate(train_ds._samples):
-    if label not in first_index:
-        first_index[label] = i
+# ---------------------------------------------------------------
+# Main
+# ---------------------------------------------------------------
 
-# Draw them in a 6x8 grid
+if __name__ == "__main__":
+    train_df = read_train_annotations()
+    test_df = read_test_annotations()
+    print("Training samples:", len(train_df))
+    print("Test samples:", len(test_df))
 
-# fig, axes = plt.subplots(6, 8, figsize=(14, 11))
-# for class_id, ax in enumerate(axes.flat):
-#     ax.axis("off")
-#     if class_id < 43:
-#         image, label = train_ds[first_index[class_id]]
-#         ax.imshow(image)
-#         ax.set_title(f"Class {class_id}", fontsize=9)
+    # Images per class (index = class ID)
+    train_counts = train_df["ClassId"].value_counts().sort_index()
+    test_counts = test_df["ClassId"].value_counts().sort_index()
+    print("Rarest classes:", train_counts.nsmallest(3).to_dict())
+    print("Most common classes:", train_counts.nlargest(3).to_dict())
 
-# plt.tight_layout()
-# plt.savefig("results/class_examples.png", dpi=150)
-# plt.show()
+    # Image sizes (width and height are already in the CSV files)
+    widths, heights = train_df["Width"], train_df["Height"]
+    print("Width : min", widths.min(), "max", widths.max(), "mean", round(widths.mean(), 1))
+    print("Height: min", heights.min(), "max", heights.max(), "mean", round(heights.mean(), 1))
 
-# Count how many images each class has
-train_counts = Counter(label for _, label in train_ds._samples)
-test_counts = Counter(label for _, label in test_ds._samples)
-
-classes = list(range(43))
-train_values = [train_counts[c] for c in classes]
-test_values = [test_counts[c] for c in classes]
-
-# Bar chart
-x = np.arange(43)
-# plt.figure(figsize=(14, 5))
-# plt.bar(x - 0.2, train_values, width=0.4, label="Train")
-# plt.bar(x + 0.2, test_values, width=0.4, label="Test")
-# plt.xticks(x)
-# plt.xlabel("Class ID")
-# plt.ylabel("Number of images")
-# plt.title("GTSRB class distribution")
-# plt.legend()
-# plt.tight_layout()
-# plt.savefig("results/class_distribution.png", dpi=150)
-# plt.show()
-
-# Rarest and most common classes
-rarest = min(classes, key=lambda c: train_counts[c])
-most_common = max(classes, key=lambda c: train_counts[c])
-print("Rarest class:", rarest, "->", train_counts[rarest], "images")
-print("Most common class:", most_common, "->", train_counts[most_common], "images")
-
-# for c in sorted(classes, key=lambda c: train_counts[c]):
-#     print(c, train_counts[c])
-
-# Read the width and height of every training image
-widths = []
-heights = []
-for path, _ in train_ds._samples:
-    with Image.open(path) as img:
-        w, h = img.size
-    widths.append(w)
-    heights.append(h)
-
-widths = np.array(widths)
-heights = np.array(heights)
-
-print("Width : min", widths.min(), "max", widths.max(), "mean", round(widths.mean(), 1))
-print("Height: min", heights.min(), "max", heights.max(), "mean", round(heights.mean(), 1))
-
-# Histogram of image widths
-plt.figure(figsize=(8, 4))
-plt.hist(widths, bins=50)
-plt.xlabel("Width (pixels)")
-plt.ylabel("Number of images")
-plt.title("Distribution of image widths")
-plt.tight_layout()
-plt.savefig("results/image_sizes.png", dpi=150)
-plt.show()
+    show_class_examples(train_df)
+    show_class_distribution(train_counts, test_counts)
+    show_image_sizes(widths)

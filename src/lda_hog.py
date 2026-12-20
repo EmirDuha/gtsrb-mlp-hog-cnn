@@ -40,13 +40,13 @@ if __name__ == "__main__":
     # 1. Same training data as the neural networks
     lda = LinearDiscriminantAnalysis()
     lda.fit(F_tr, y_tr)
-    print(f"LDA (21,300 training images) | val {lda.score(F_val, y_val):.4f} "
+    print(f"LDA ({len(y_tr):,} training images) | val {lda.score(F_val, y_val):.4f} "
           f"| test {lda.score(F_test, y_test):.4f}")
 
     # 2. All training images
     lda_full = LinearDiscriminantAnalysis()
     lda_full.fit(F_train, y_train)
-    print(f"LDA (26,640 training images) | test {lda_full.score(F_test, y_test):.4f}")
+    print(f"LDA ({len(y_train):,} training images) | test {lda_full.score(F_test, y_test):.4f}")
 
     # Detailed report for version 1 (comparable to the neural networks)
     report(y_test, lda.predict(F_test), "lda_hog")

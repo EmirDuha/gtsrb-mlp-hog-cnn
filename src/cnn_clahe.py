@@ -32,6 +32,8 @@ Outputs: cnn_clahe_curves.png, cnn_clahe_confusion_matrix.png,
 """
 
 import argparse
+from pathlib import Path
+import torch
 
 from augmentation import augment_batch
 from cnn import CNN, to_tensors
@@ -80,3 +82,8 @@ if __name__ == "__main__":
     # Final evaluation on the test set (done once, with the best model)
     y_true, y_pred = predict(model, test_loader, device)
     report(y_true, y_pred, name)
+
+    # Save the trained weights (used later for analysis and the predict app)
+    Path("models").mkdir(exist_ok=True)
+    torch.save(model.state_dict(), f"models/{name}.pt")
+    print("Saved to", f"models/{name}.pt")

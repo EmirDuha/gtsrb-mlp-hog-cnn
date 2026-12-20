@@ -31,7 +31,7 @@ from tqdm import tqdm
 # ---------------------------------------------------------------
 
 DATA_DIR = Path("data/gtsrb")
-TRAIN_DIR = DATA_DIR / "GTSRB" / "Training"
+TRAIN_DIR = DATA_DIR / "GTSRB" / "Final_Training" / "Images"
 TEST_DIR = DATA_DIR / "GTSRB" / "Final_Test" / "Images"
 IMG_SIZES = (32, 40)  # 32x32 for MLP/CNN on pixels, 40x40 for HOG (as in the paper)
 

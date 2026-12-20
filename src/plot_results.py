@@ -27,7 +27,7 @@ LABELS = {
 }
 
 OUR_SINGLE_RUNS = [
-    ("LDA (HOG 1, our features)", 90.90),
+        ("LDA (HOG 1, our features)", 92.05),
 ]
 
 PAPER_RESULTS = [
