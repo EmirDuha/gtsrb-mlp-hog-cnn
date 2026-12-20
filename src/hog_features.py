@@ -6,7 +6,8 @@ HOG feature extraction with the "HOG 1" settings of the reference paper.
 
 Findings
 --------
-- Feature vector length 1568, as in the paper. Extraction takes ~20 s.
+- Feature vector length 1568, as in the paper. Extraction takes ~35 s
+  for all 51,839 images.
 - Block normalization makes the features robust to illumination:
   very dark images still show clear edge structure in the HOG
   visualization.

@@ -4,31 +4,34 @@ CNN on CLAHE-enhanced images, optionally with data augmentation.
     python src/cnn_clahe.py            -> CLAHE only
     python src/cnn_clahe.py --augment  -> CLAHE + data augmentation
 
-Same network and training settings as cnn.py.
+Same network and training settings as cnn.py. The trained weights are
+saved to models/ for later analysis.
 
-Results
--------
+Results (seed 0, test accuracy; 3-seed means in run_seeds.py)
+-------------------------------------------------------------
                          validation   test
-CNN (plain)                 93.7%     93.8%
-CNN + CLAHE                 95.4%     95.1%
-CNN + augmentation          96.5%     97.2%
-CNN + CLAHE + augmentation  96.7%     97.3%
+CNN (plain)                 98.0%     96.3%
+CNN + CLAHE                 97.8%     96.8%
+CNN + augmentation          99.1%     97.4%
+CNN + CLAHE + augmentation  99.4%     97.8%
 
-- CLAHE alone: +1.3 points; validation improves by the same amount.
-  Learning is much faster (validation accuracy after 1 epoch: 78% vs 40%).
-- CLAHE on top of augmentation: only +0.1 points, well within run-to-run
-  variation. Augmentation already varies brightness and contrast, so the
-  two methods partly solve the same problem.
-- Grey "end of" signs get worse with CLAHE alone (end of speed limit 80:
-  65%), probably because higher contrast makes grey look closer to the
-  red-bordered versions.
-- Remaining errors come in groups of ~25-30 images, i.e. whole tracks
-  of a single physical sign are misclassified (e.g. priority road ->
-  no vehicles: 28). Worst class: pedestrians (55%), mostly confused
-  with general caution.
+- CLAHE makes learning much faster: validation accuracy after one
+  epoch is 92% vs 76% (plain) and 85% vs 55% (with augmentation).
+- CLAHE alone: +0.4 points over 3 seeds and very stable (std 0.09).
+  Without augmentation the network memorizes the training set
+  completely (train loss 0.000, accuracy 100% from epoch 15) and the
+  validation accuracy freezes at 97.8%.
+- CLAHE on top of augmentation: +0.2 points over 3 seeds, smaller than
+  the standard deviation. With the full training set and augmentation,
+  CLAHE brings no clear gain (with the stage-1 set it gave +0.7).
+- Remaining errors come in groups of ~15-35 images, i.e. whole tracks
+  of a single physical sign are misclassified (60 -> 80: 35,
+  priority road -> no vehicles: 17). Worst class: pedestrians (68%),
+  confused with general caution.
 
 Outputs: cnn_clahe_curves.png, cnn_clahe_confusion_matrix.png,
-         cnn_clahe_augmented_curves.png, cnn_clahe_augmented_confusion_matrix.png
+         cnn_clahe_augmented_curves.png, cnn_clahe_augmented_confusion_matrix.png,
+         models/cnn_clahe.pt, models/cnn_clahe_augmented.pt
 """
 
 import argparse

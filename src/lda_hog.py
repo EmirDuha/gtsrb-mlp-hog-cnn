@@ -4,23 +4,27 @@ the paper's "LDA (HOG 1)" result (93.18%).
 
 LDA has no random initialization and no hyperparameters to tune, so a
 single run is enough. Two versions are trained:
-  1. on the same 21,300 training images as the neural networks
-  2. on all 26,640 training images (train + validation), because LDA
-     does not need a validation set for model selection
+  1. on the same 31,349 training images as the neural networks
+  2. on all 39,209 training images (train + validation), because LDA
+     does not need a validation set for model selection. This is the
+     same training set as in the paper.
 
 Results
 -------
-- 21,300 training images: validation 91.91%, test 90.90%
-- 26,640 training images: test 91.37%
-- Paper (LDA, HOG 1, 39,209 training images): 93.18%
-- The gap is most likely due to less training data (LDA estimates a
-  1568 x 1568 covariance matrix; 5,340 more images already give
-  +0.5 points) and to implementation details of the HOG features.
-- On the same features and data, the MLP is 2.1 points better
-  (93.04% vs 90.90%): the non-linear decision boundaries help.
-- Most errors are between speed limits (30 -> 80: 52, 60 -> 80: 50,
-  120 -> 80: 47). Worst class: end of all speed and passing limits (50%),
-  confused with 60 and 70 km/h because HOG ignores colour.
+- 31,349 training images: validation 94.38%, test 91.52%
+- 39,209 training images: test 92.05%
+- Paper (LDA, HOG 1, same 39,209 training images): 93.18%
+- With the stage-1 training split (26,640 images) the result was 91.37%,
+  so more data gives +0.7 points. Even with identical training data we
+  stay 1.1 points below the paper; the remaining gap comes from
+  implementation details of the HOG features (the paper used the
+  organizers' own HOG implementation, we use scikit-image).
+- On the same features and data, the MLP is 1.7 points better
+  (93.25% vs 91.52%): the non-linear decision boundaries help.
+- Most errors are between speed limits (30 -> 80: 51, 100 -> 120: 45,
+  60 -> 80: 43, 30 -> 50: 43). Worst classes: end of all speed and
+  passing limits (50%) and beware of ice/snow (51%). HOG ignores colour,
+  so grey "end of" signs are confused with similar red-bordered signs.
 
 Outputs: lda_hog_confusion_matrix.png
 """

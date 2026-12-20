@@ -5,28 +5,38 @@ and standard deviation of validation and test accuracy.
 Results are saved after every run to results/results_seeds.csv, and the
 summary table to results/results_summary.csv.
 
-Results (3 seeds, mean ± std in %)
-----------------------------------
+Results (full training set, 3 seeds, mean ± std in %)
+------------------------------------------------------
                          validation     test
-mlp_raw                  88.27 ± 0.39   86.71 ± 0.02
-mlp_hog                  93.43 ± 0.42   93.04 ± 0.09
-cnn                      94.08 ± 1.74   93.63 ± 1.02
-cnn_clahe                95.87 ± 0.25   95.54 ± 0.39
-cnn_augmented            96.90 ± 0.65   96.25 ± 0.74
-cnn_clahe_augmented      97.41 ± 0.37   96.91 ± 0.56
+mlp_raw                  91.62 ± 0.52   88.88 ± 0.20
+mlp_hog                  95.61 ± 0.31   93.25 ± 0.15
+cnn                      97.97 ± 0.14   96.29 ± 0.21
+cnn_clahe                98.37 ± 0.24   96.67 ± 0.09
+cnn_augmented            98.91 ± 0.21   97.76 ± 0.50
+cnn_clahe_augmented      99.20 ± 0.26   97.96 ± 0.30
 
-- Seed 0 reproduces the earlier MLP results exactly; CNN results differ
+Effect of the training set size (test accuracy, 3 seeds)
+--------------------------------------------------------
+                         stage-1 (26,640)   full (39,209)   gain
+mlp_raw                  86.71 ± 0.02       88.88 ± 0.20    +2.2
+mlp_hog                  93.04 ± 0.09       93.25 ± 0.15    +0.2
+cnn                      93.63 ± 1.02       96.29 ± 0.21    +2.7
+cnn_clahe                95.54 ± 0.39       96.67 ± 0.09    +1.1
+cnn_augmented            96.25 ± 0.74       97.76 ± 0.50    +1.5
+cnn_clahe_augmented      96.91 ± 0.56       97.96 ± 0.30    +1.1
+
+- The plain CNN gains most from more data and becomes much more stable
+  (std 1.02 -> 0.21); with less data it memorized the 710 training signs
+  and was barely better than HOG + MLP. HOG features gain almost nothing.
+- Data augmentation gives the largest gain (+1.5 points over the plain CNN).
+- CLAHE: +0.4 points without augmentation, +0.2 with augmentation (less
+  than the std). With the smaller training set it gave +1.9 and +0.7:
+  more data and augmentation make contrast enhancement less important.
+- Best model (CNN + CLAHE + augmentation): 97.96 ± 0.30%, above all
+  classical methods in the paper, 0.35 points below Sermanet's CNN.
+- Seed 0 reproduces the single-run MLP results exactly; CNN results differ
   slightly because some cuDNN convolution algorithms are not
   deterministic.
-- The plain CNN is not clearly better than HOG + MLP (difference smaller
-  than its std) and is much less stable across seeds.
-- CLAHE: +1.9 points without augmentation and reduces the variance
-  strongly (validation std 1.74 -> 0.25). On top of augmentation:
-  +0.7 test / +0.5 validation, consistent but of the same size as the
-  std. Single runs had suggested no gain.
-- Data augmentation gives the largest gain (+2.6 points over the plain CNN).
-- Best model (CNN + CLAHE + augmentation): 96.91 ± 0.56%, above all
-  classical methods in the paper, 1.4 points below Sermanet's CNN.
 """
 
 import numpy as np

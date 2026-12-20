@@ -2,7 +2,9 @@
 Preprocessing for the GTSRB dataset.
 
 Crops every image to its traffic sign (ROI), resizes it to 32x32
-and saves all images and labels into a single .npz file.
+(and 40x40 for HOG) and saves all images and labels into .npz files.
+Uses the official full training set (GTSRB_Final_Training_Images.zip,
+39,209 images), the same training set as in the reference paper.
 
 Findings
 --------
@@ -10,12 +12,16 @@ Findings
   to the ROI removes background and parts of neighbouring signs.
 - After resizing to 32x32 (bilinear interpolation) signs remain clearly
   recognizable; large images lose some fine detail.
-- Some images are very dark; contrast enhancement (e.g. CLAHE) will be
-  tested later as a separate experiment.
-- Result: X_train (26640, 32, 32, 3), X_test (12630, 32, 32, 3) and
-  888 unique training tracks (26640 / 30).
+- Some images are very dark; contrast enhancement (CLAHE) is tested
+  as a separate experiment.
+- Result: X_train (39209, 32, 32, 3), X_test (12630, 32, 32, 3) and
+  about 1,300 unique training tracks of 30 frames each.
+- The first version used the smaller stage-1 training split provided by
+  torchvision (26,640 images, 888 tracks); see run_seeds.py for how the
+  results changed with the full training set.
 
-Outputs: data/gtsrb/gtsrb_32x32.npz, preprocessing_examples.png
+Outputs: data/gtsrb/gtsrb_32x32.npz, data/gtsrb/gtsrb_40x40.npz,
+         preprocessing_examples.png
 """
 
 from pathlib import Path

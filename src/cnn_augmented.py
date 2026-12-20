@@ -5,23 +5,24 @@ Same network and training settings as cnn.py; every training batch is
 randomly augmented (see augmentation.py). Validation and test images
 are not changed.
 
-Results
--------
-- Best validation accuracy: 96.5%   Test accuracy: 97.2%
-- +3.4 points over the plain CNN (93.8%). Above the paper's random
-  forest (96.14%), below its CNNs (98.31% and 99.46%).
+Results (seed 0)
+----------------
+- Best validation accuracy: 99.05%   Test accuracy: 97.4%
+  (97.76 ± 0.50% over 3 seeds, see run_seeds.py)
+- +1.5 points over the plain CNN (3-seed means). Above the paper's
+  random forest (96.14%), below its CNNs (98.31% and 99.46%).
 - Much less overfitting: train accuracy stays below 100% and the
-  validation loss does not keep rising.
-- With the first (per-image loop) augmentation the result was 96.7%
-  validation / 96.0% test. Both versions apply the same transformations,
-  so the 1.2-point test difference mainly shows run-to-run variation
-  (random initialization and epoch selection). Final results should be
-  averaged over several seeds.
-- Triangular warning signs improve strongly: pedestrians 50% -> ~100%,
-  ice/snow 49% -> 89%, double curve 56% -> 84%.
-- Most remaining errors are between speed limits
-  (60 -> 80: 31, 50 -> 30: 28, 70 -> 30: 21).
-  
+  validation loss keeps decreasing until the end (0.04 at epoch 25).
+- Speed limits and "end of" signs improve; the remaining errors are
+  mostly triangular warning signs: pedestrians (50%), bumpy road (82%),
+  ice/snow (84%), general caution (88%).
+- Top confusions: general caution -> road narrows on the right (21),
+  80 -> 50 (21), bumpy road -> bicycles crossing (14).
+- The first augmentation version (per-image loop) gave 96.0% test,
+  the final vectorized version 97.2% with the same transformations:
+  single runs vary by about 1 point, so results are averaged over seeds.
+
+Outputs: cnn_augmented_curves.png, cnn_augmented_confusion_matrix.png
 """
 
 from augmentation import augment_batch

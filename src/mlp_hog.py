@@ -5,23 +5,26 @@ Same network and training settings as mlp_raw.py; only the input
 changes: 1568 HOG values instead of 3072 raw pixels
 (1568 -> 512 -> 256 -> 43, 945,707 parameters).
 
-Results
--------
-- Best validation accuracy: 93.5%   Test accuracy: 93.1%
-- Same accuracy as the paper's LDA (HOG 1, 93.18%), but our own LDA on
-  the same features and data reaches only 90.90% (see lda_hog.py), so
-  the MLP is 2.1 points better than the paper's method on our features.
-- Train accuracy reaches 100% after 7 epochs; validation accuracy is
-  stable at 93.5% from epoch 9 while validation loss slowly increases
-  (overfitting). Curves are much smoother than with raw pixels.
-- Rare classes improve strongly (20 km/h: 20% -> ~90%).
-- Worst classes are now the grey "end of" signs: end of no passing (68%),
-  end of speed limit 80 (69%), end of no passing 3.5t (70%). HOG uses
-  only edge orientations and ignores colour, so signs that share a shape
-  but differ in colour (e.g. "no passing" vs "end of no passing") are
-  confused.
-- Remaining confusions: speed limits (60 -> 80: 44, 120 -> 80: 25) and
-  triangular warning signs.
+Results (seed 0)
+----------------
+- Best validation accuracy: 96.0%   Test accuracy: 93.1%
+- 4.4 points better than raw pixels with the same network. Slightly
+  above the paper's LDA (HOG 1, 93.18%) over 3 seeds (93.25%), and
+  1.7 points above our own LDA on the same features and data.
+- Strong overfitting: train accuracy is above 99% after 3 epochs.
+  Validation accuracy stays at 94-96% while the validation loss rises
+  from 0.20 to 0.75: the network becomes over-confident on the images
+  it gets wrong. Best-epoch selection (epoch 17) avoids using the
+  overfitted weights.
+- Worst classes: road narrows on the right (51%), ice/snow (58%),
+  end of all speed and passing limits (58%), double curve (72%),
+  end of no passing 3.5t (72%). HOG uses only edge orientations and
+  ignores colour, so grey "end of" signs are confused with signs of the
+  same shape.
+- Remaining confusions are speed limits (60 -> 80: 32, 100 -> 120: 22,
+  30 -> 80: 21, 80 -> 50: 21).
+- More training data helps HOG much less than raw pixels (+0.2 vs
+  +2.2 points): HOG is already robust to small shifts and lighting.
 
 Outputs: mlp_hog_curves.png, mlp_hog_confusion_matrix.png
 """

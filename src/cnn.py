@@ -6,22 +6,25 @@ fully connected classifier (675,019 parameters). Same training
 settings as the MLP models (Adam, lr=1e-3, batch 128, 30 epochs),
 no data augmentation or regularization.
 
-Results
--------
-- Best validation accuracy: 93.7%   Test accuracy: 93.8%
-- Best of the three models with the fewest parameters, but only 0.7
-  points above HOG + MLP.
-- Strong overfitting: train accuracy 98% after 4 epochs and 100% after
-  17; validation loss is lowest at epoch 12. The 21,300 training images
-  come from only 710 physical signs, so the network memorizes them.
-- Colour helps: grey "end of" signs improve compared to HOG
-  (end of no passing 3.5t: 70% -> ~100%).
-- Triangular warning signs get worse: ice/snow (49%), pedestrians (50%),
-  double curve (56%), slippery road (68%). They differ only in a small
-  pictogram and are among the rarest classes.
-- HOG and CNN make different errors, so combining them could help.
-- The paper's CNNs (98.3-99.5%) used data augmentation and contrast
-  normalization; these are tested in the next experiments.
+Results (seed 0)
+----------------
+- Best validation accuracy: 98.0%   Test accuracy: 96.3%
+- Best of the three basic models with the fewest parameters:
+  3 points above HOG + MLP.
+- Train accuracy is 98% after 3 epochs and ~100% afterwards, but the
+  validation loss keeps decreasing slowly, so overfitting is much
+  weaker than with the MLPs.
+- Colour helps: grey "end of" signs are recognized much better than
+  with HOG.
+- Triangular warning signs are the main problem: pedestrians (52%),
+  double curve (61%), ice/snow (74%), dangerous curve left (77%).
+  They differ only in a small pictogram and are among the rarest
+  classes. Top confusions: double curve -> general caution (25),
+  100 -> 120 (24), traffic signals -> road work (19).
+- With the stage-1 training set (21,300 images from 710 physical signs)
+  the CNN reached only 93.6 ± 1.0% and was barely better than HOG:
+  it memorized the training set within a few epochs. The CNN profits
+  most from the full training set (+2.7 points).
 
 Outputs: cnn_curves.png, cnn_confusion_matrix.png
 """

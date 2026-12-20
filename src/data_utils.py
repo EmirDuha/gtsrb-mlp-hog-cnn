@@ -7,7 +7,7 @@ physical sign never appear in both sets.
 
 Findings
 --------
-- Split: 21,300 train / 5,340 validation / 12,630 test.
+- Split: 31,349 train / 7,860 validation / 12,630 test.
 - No shared tracks between train and validation; all 43 classes appear
   in both sets.
 - A random (non-track) split would leak near-duplicate frames into the

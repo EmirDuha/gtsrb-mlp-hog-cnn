@@ -5,22 +5,24 @@ Each 32x32x3 image is flattened into a vector of 3072 values
 and classified by a fully connected network (3072 -> 512 -> 256 -> 43,
 1,715,755 parameters). Adam, lr=1e-3, batch size 128, 30 epochs.
 
-Results
--------
-- Best validation accuracy: 88.5%   Test accuracy: 86.7%
-- Clear overfitting: train accuracy reaches ~98%, validation loss stops
-  improving after ~7 epochs. Validation accuracy fluctuates strongly
-  between epochs.
-- Worst classes are the rarest ones: 20 km/h (20%), road narrows on the
-  right (39%), pedestrians (47%), double curve (53%), ice/snow (56%).
+Results (seed 0)
+----------------
+- Best validation accuracy: 91.5%   Test accuracy: 88.7%
+- Overfitting: train accuracy reaches ~98%, validation loss is lowest
+  around epoch 14 and then slowly increases. Validation accuracy
+  fluctuates strongly between epochs (83-91%).
+- Worst classes are triangular warning signs: pedestrians (50%),
+  ice/snow (51%), double curve (56%), general caution (59%),
+  road narrows on the right (61%).
 - Most errors are between visually similar signs:
-  * speed limits (80 -> 50: 121 images, 30 -> 50: 71, 100 -> 80: 37)
-  * triangular warning signs (road work -> wild animals, pedestrians ->
-    bicycles crossing).
-- Blue circular signs (33-40) are recognized almost perfectly.
+  * speed limits (80 -> 50: 56 images, 100 -> 120: 52, 50 -> 30: 41)
+  * general caution -> traffic signals (55): both are triangles with a
+    vertical shape in the middle.
 - Conclusion: raw pixels capture shape and colour but not the small
   inner details (digits, pictograms) that separate similar signs.
   All methods in the reference paper perform better (LDA on HOG 1: 93.18%).
+- With the smaller stage-1 training set the test accuracy was 86.7% and
+  80 -> 50 alone caused 121 errors: raw pixels profit most from more data.
 
 Outputs: mlp_raw_curves.png, mlp_raw_confusion_matrix.png
 """
